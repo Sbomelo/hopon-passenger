@@ -1,5 +1,6 @@
 @import 'maplibre-gl/dist/maplibre-gl.css';
 @import './components/TripMap.css';
+@import './navigation.css';
 
 :root {
   --color-primary: #0F766E;
@@ -72,11 +73,10 @@ hopon-passenger { display: block; }
 }
 
 .passenger-login-actions {
-  display: flex;
-  gap: .5rem;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
+  gap: .65rem;
+  margin-top: 1.25rem;
 }
 
 .hopon-btn .hopon-spinner { color: currentColor; }

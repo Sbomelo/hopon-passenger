@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AUTH_FAILURE_EVENT, getPassengerProfile } from './api/hoponApi.js';
 import { useNotificationCount } from './hooks/useNotificationCount.js';
 import ChangeNumberPage from './pages/ChangeNumberPage.jsx';
@@ -20,33 +21,36 @@ export default function App() {
     const [notice, setNotice] = useState('');
     const unreadCount = useNotificationCount(token, currentPage === 'dashboard' || currentPage === 'map');
 
-    function handleLogin(session) {
+    function handleLogin(session, message = '') {
         localStorage.setItem('hopon_token', session.token);
-        setToken(session.token);
-        setProfile({ fullName: session.fullName, phoneNumber: session.phoneNumber });
-        setCurrentPage('dashboard');
-        setSelectedTripId(null);
-        setNotice('');
+        changePage(() => {
+            setToken(session.token);
+            setProfile({ fullName: session.fullName, phoneNumber: session.phoneNumber });
+            setCurrentPage('dashboard');
+            setSelectedTripId(null);
+            setNotice(message);
+        });
     }
 
     function handleLogout() {
         localStorage.removeItem('hopon_token');
-        setToken(null);
-        setProfile(null);
-        setCurrentPage('dashboard');
-        setSelectedTripId(null);
-        setNotice('');
+        changePage(() => {
+            setToken(null);
+            setProfile(null);
+            setCurrentPage('dashboard');
+            setSelectedTripId(null);
+            setNotice('');
+        });
     }
 
-    function navigate(page) {
-        if (page === 'emergency-contact' || page === 'change-number') setReturnPage(currentPage);
-        setNotice('');
-        setCurrentPage(page);
-    }
-
-    function openTrip(page, tripId) {
-        setSelectedTripId(tripId);
-        navigate(page);
+    function navigate(page, tripId = selectedTripId) {
+        if (page === currentPage && tripId === selectedTripId) return;
+        changePage(() => {
+            if (page === 'emergency-contact' || page === 'change-number') setReturnPage(currentPage);
+            setNotice('');
+            setSelectedTripId(tripId);
+            setCurrentPage(page);
+        });
     }
 
     useEffect(() => {
@@ -83,15 +87,13 @@ export default function App() {
                 return <EmergencyContactPage token={token} onBack={() => navigate(returnPage)} />;
             case 'change-number':
                 return <ChangeNumberPage token={token} currentNumber={profile?.phoneNumber}
-                    onBack={() => navigate(returnPage)} onChanged={session => {
-                        handleLogin(session);
-                        setNotice('Phone number updated. Use your new number the next time you sign in.');
-                    }} />;
+                    onBack={() => navigate(returnPage)} onChanged={session =>
+                        handleLogin(session, 'Phone number updated. Use your new number the next time you sign in.')} />;
             case 'map':
                 return <TripMapPage {...pageProps} tripId={selectedTripId} unreadCount={unreadCount} />;
             default:
                 return <DashboardPage {...pageProps} unreadCount={unreadCount} notice={notice}
-                    onOpenTrip={tripId => openTrip('map', tripId)} onOpenHistory={tripId => openTrip('history', tripId)} />;
+                    onOpenTrip={tripId => navigate('map', tripId)} onOpenHistory={tripId => navigate('history', tripId)} />;
         }
     }
 
@@ -102,4 +104,12 @@ export default function App() {
             </Suspense>
         </div>
     );
+}
+
+function changePage(update) {
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(() => flushSync(update));
+    } else {
+        update();
+    }
 }

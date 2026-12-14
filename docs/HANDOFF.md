@@ -9,6 +9,7 @@ Companion to `AGENTS.md` (read that first). This file is the **source of truth f
 **Login links and in-place navigation (2026-12-14)**
 - [x] Passenger and staff login link to each other. Passenger login exposes the light and dark toggle, and the preference carries through both areas on the shared origin.
 - [x] Passenger pages transition inside React and load the map code on demand. The selected theme styles loading indicators, and the indicators respect reduced motion.
+- [x] The passenger build bundles the login controls and transition styles. Passenger page changes use a half-second crossfade where supported and a fade-in elsewhere.
 
 **Passenger trips, profile and live detours (2026-11-21)**
 - [x] OTP login and session reload open My trips with Active trips and Past trips. Passengers select Track on map on the active trip they want to follow.
