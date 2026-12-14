@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import LoadingStatus from '../components/LoadingStatus.jsx';
 import { getMyTrips, getNotifications } from '../api/hoponApi.js';
 import AppHeader from '../components/AppHeader.jsx';
 import { formatDateTime, formatRelativeTime } from '../utils/format.js';
@@ -42,7 +43,7 @@ export default function NotificationsPage({ token, profile, onNavigate, onLogout
             <AppHeader title="Notifications" onBack={() => onNavigate('dashboard')}
                 profile={profile} onNavigate={onNavigate} onLogout={onLogout} />
             <main className="page-content">
-                {loading && <p role="status">Loading notifications…</p>}
+                {loading && <LoadingStatus>Loading notifications…</LoadingStatus>}
                 {error && <div role="alert"><p className="error-text">{error}</p><button className="hopon-btn" onClick={retry}>Try again</button></div>}
                 {!loading && !error && (notifications.length === 0
                     ? <p className="section-card">No notifications yet. Your trip updates will appear here.</p>

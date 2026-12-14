@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import LoadingStatus from '../components/LoadingStatus.jsx';
 import { formatDate } from '../utils/format.js';
 import {
     getEmergencyContact,
@@ -82,11 +83,7 @@ export default function EmergencyContactPage({ token, onBack }) {
     }
 
     if (loading) {
-        return (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-                <p style={{ opacity: 0.6 }}>Loading…</p>
-            </div>
-        );
+        return <LoadingStatus fullPage>Loading your emergency contact…</LoadingStatus>;
     }
 
     return (
@@ -229,7 +226,7 @@ export default function EmergencyContactPage({ token, onBack }) {
                         className="hopon-btn"
                         disabled={saving || deleting}
                     >
-                        {saving ? 'Saving…' : contact ? 'Update contact' : 'Save contact'}
+                        {saving ? <LoadingStatus>Saving…</LoadingStatus> : contact ? 'Update contact' : 'Save contact'}
                     </button>
 
                     {contact && (

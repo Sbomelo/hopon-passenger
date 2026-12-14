@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { requestOtp, verifyOtp } from "../api/hoponApi";
+import LoadingStatus from '../components/LoadingStatus.jsx';
+import { getTheme, toggleTheme } from '../utils/theme.js';
 
 export default function LoginPage({onLogin}){
     const[step, setStep] = useState(1);
@@ -8,6 +10,7 @@ export default function LoginPage({onLogin}){
     const [devcode, setDevCode] = useState('');
     const[error, setError] = useState('');
     const[loading, setLoading] = useState(false);
+    const [theme, setTheme] = useState(getTheme);
 
     async function handleRequestOtp(e) {
         e.preventDefault();
@@ -56,13 +59,13 @@ export default function LoginPage({onLogin}){
                     </div>
 
                     {step === 1? (
-                        <form onSubmit={handleRequestOtp}>
+                        <form key="phone" className="hopon-page-enter" onSubmit={handleRequestOtp} aria-busy={loading}>
                             <label htmlFor="login-phone" style={{ fontWeight: 600, display: 'block', marginBottom: '0.4rem' }}>
                                 Phone number
                             </label>
                             <input id="login-phone" className="hopon-input" type="tel" autoComplete="tel" placeholder="+27 83 000 0000" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} required autoFocus/>
                             {error && <p className="error-text">{error}</p>}
-                            <button className="hopon-btn" type="submit" disabled={loading}>{loading ? 'Sending...' : 'Send one-time code'}</button>
+                            <button className="hopon-btn" type="submit" disabled={loading}>{loading ? <LoadingStatus>Sending…</LoadingStatus> : 'Send one-time code'}</button>
                             <details className="privacy-notice">
                                 <summary>How Hopon uses your number</summary>
                                 <p><strong>Draft privacy notice — needs legal review before launch.</strong></p>
@@ -74,7 +77,7 @@ export default function LoginPage({onLogin}){
                             </details>
                         </form>
                      ) : (
-                        <form onSubmit={handleVerifyOtp}>
+                        <form key="code" className="hopon-page-enter" onSubmit={handleVerifyOtp} aria-busy={loading}>
                             <p style={{ fontSize: '0.9rem', opacity: 0.75, marginBottom: '1rem' }}>
                                 Enter the 6-digit code sent to <strong>{phoneNumber}</strong>
                             </p>
@@ -88,13 +91,19 @@ export default function LoginPage({onLogin}){
                             <label htmlFor="login-code">One-time code</label>
                             <input id="login-code" className="hopon-input" type="text" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="000000" value={code} onChange={e => setCode(e.target.value)} required autoFocus style={{ letterSpacing: '0.25em', fontSize: '1.3rem', textAlign: 'center' }}/>
                             {error && <p className="error-text" role="alert">{error}</p>}
-                            <button type="submit" className="hopon-btn" disabled={loading}>{loading ? 'Verifying…' : 'Verify code'}</button>
+                            <button type="submit" className="hopon-btn" disabled={loading}>{loading ? <LoadingStatus>Verifying…</LoadingStatus> : 'Verify code'}</button>
                             
                             <button type="button" disabled={loading} onClick={() => { setStep(1); setError(''); setDevCode(''); setCode(''); }} style={{background: 'none', border: 'none', color: 'var(--color-interactive)', cursor: 'pointer', display: 'block',  margin: '0.9rem auto 0', fontSize: '0.88rem'}}>
                                 Change number
                             </button>
                         </form>
                      )}
+                    <div className="passenger-login-actions">
+                        <a className="hopon-login-link" href={import.meta.env.VITE_STAFF_LOGIN_URL || '/Staff/Login'}>Staff login</a>
+                        <button className="hopon-login-theme" type="button" onClick={() => setTheme(toggleTheme())}>
+                            {theme === 'dark' ? '☀ Light mode' : '☾ Dark mode'}
+                        </button>
+                    </div>
                 </div>
             </div>
         );

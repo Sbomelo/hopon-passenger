@@ -9,9 +9,17 @@
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="/css/navigation.css" vite-ignore />
+    <script src="/js/theme.js" defer vite-ignore></script>
+    <script src="/js/navigation.js" defer vite-ignore></script>
   </head>
   <body>
-    <div id="root"></div>
+    <hopon-passenger id="root" data-hopon-page="passenger">
+      <div class="passenger-loading">
+        <span class="hopon-loading" role="status"><span class="hopon-spinner" aria-hidden="true"></span> Loading Hopon…</span>
+      </div>
+    </hopon-passenger>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

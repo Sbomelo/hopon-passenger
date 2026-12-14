@@ -1,3 +1,6 @@
+@import 'maplibre-gl/dist/maplibre-gl.css';
+@import './components/TripMap.css';
+
 :root {
   --color-primary: #0F766E;
   --color-accent: #84CC16;
@@ -60,6 +63,23 @@ body {
 }
 
 h1, h2, h3 { font-family: var(--font-display); }
+
+hopon-passenger { display: block; }
+.passenger-loading {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+}
+
+.passenger-login-actions {
+  display: flex;
+  gap: .5rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.hopon-btn .hopon-spinner { color: currentColor; }
 
 .hopon-btn {
   background: var(--color-interactive);

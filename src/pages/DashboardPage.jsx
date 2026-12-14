@@ -3,6 +3,7 @@ import { getMyTrips } from '../api/hoponApi.js';
 import { formatTime, formatDate } from '../utils/format.js';
 import AppHeader from '../components/AppHeader.jsx';
 import EmergencyArrivalFeed from '../components/EmergencyArrivalFeed.jsx';
+import LoadingStatus from '../components/LoadingStatus.jsx';
 
 
 export default function DashboardPage({ token, profile, onLogout, onNavigate, onOpenTrip, onOpenHistory, unreadCount, notice }) {
@@ -28,11 +29,7 @@ export default function DashboardPage({ token, profile, onLogout, onNavigate, on
     }, [token]);
 
     if (loading) {
-        return (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-                <p style={{ opacity: 0.6 }}>Loading your trips…</p>
-            </div>
-        );
+        return <LoadingStatus fullPage>Loading your trips…</LoadingStatus>;
     }
 
     return (

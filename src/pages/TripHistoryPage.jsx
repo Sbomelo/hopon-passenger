@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import LoadingStatus from '../components/LoadingStatus.jsx';
 import { getTripHistory } from '../api/hoponApi.js';
 import { formatDateTime } from '../utils/format.js';
 import AppHeader from '../components/AppHeader.jsx';
@@ -26,7 +27,7 @@ export default function TripHistoryPage({ tripId, token, profile, onNavigate, on
             <AppHeader title="Trip history" onBack={() => onNavigate('dashboard')}
                 profile={profile} onNavigate={onNavigate} onLogout={onLogout} onNotifications={() => onNavigate('notifications')} />
             <main className="page-content">
-                {loading && <p role="status">Loading trip history…</p>}
+                {loading && <LoadingStatus>Loading trip history…</LoadingStatus>}
                 {error && <div role="alert"><p className="error-text">{error}</p>
                     <button className="hopon-btn" onClick={() => { setError(''); setLoading(true); setAttempt(attempt + 1); }}>Try again</button></div>}
                 {!loading && !error && history && <>

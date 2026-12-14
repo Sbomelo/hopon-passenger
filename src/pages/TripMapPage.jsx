@@ -5,6 +5,7 @@ import SosSheet from '../components/SosSheet.jsx';
 import BoardingPanel from '../components/BoardingPanel.jsx';
 import PassengerProfile from '../components/PassengerProfile.jsx';
 import TripMap from '../components/TripMap.jsx';
+import LoadingStatus from '../components/LoadingStatus.jsx';
 import { getTheme, setTheme } from '../utils/theme.js';
 import { MAP_STYLES, DEFAULT_LIGHT_STYLE } from '../components/mapStyles.js';
 
@@ -135,11 +136,7 @@ export default function TripMapPage({ token, profile, onLogout, onNavigate, trip
     );
 
     if (loading) {
-        return (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-                <p style={{ opacity: 0.6 }}>Loading your trip…</p>
-            </div>
-        );
+        return <LoadingStatus fullPage>Loading your trip…</LoadingStatus>;
     }
 
     if (error) {

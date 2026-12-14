@@ -1,4 +1,5 @@
 import { formatDateTime } from '../utils/format.js';
+import LoadingStatus from './LoadingStatus.jsx';
 
 export default function BoardingPanel({ status, onBoard, onAlight, busy, error }) {
     return (
@@ -8,11 +9,11 @@ export default function BoardingPanel({ status, onBoard, onAlight, busy, error }
                     <strong>{status?.hasAlighted ? 'Journey confirmed' : status?.hasBoarded ? 'You are on board' : 'Boarding'}</strong>
                     {status?.hasBoarded && <p>Boarded {formatDateTime(status.boardedAt)}</p>}
                     {status?.hasAlighted && <p>Left {formatDateTime(status.alightedAt)}</p>}
-                    {!status && !error && <p>Loading boarding status…</p>}
+                    {!status && !error && <LoadingStatus>Loading boarding status…</LoadingStatus>}
                 </div>
                 {!status?.hasAlighted && <button className="hopon-btn" disabled={busy || (!status && !error)}
                     onClick={status?.hasBoarded ? onAlight : onBoard}>
-                    {busy ? 'Please wait…' : !status ? 'Retry status' : status.hasBoarded ? "I've left the bus" : "I've boarded"}
+                    {busy ? <LoadingStatus>Saving…</LoadingStatus> : !status ? 'Retry status' : status.hasBoarded ? "I've left the bus" : "I've boarded"}
                 </button>}
             </div>
             {error && <p className="error-text" role="alert">{error}</p>}

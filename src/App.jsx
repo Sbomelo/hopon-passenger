@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AUTH_FAILURE_EVENT, getPassengerProfile } from './api/hoponApi.js';
 import { useNotificationCount } from './hooks/useNotificationCount.js';
 import ChangeNumberPage from './pages/ChangeNumberPage.jsx';
@@ -7,8 +7,9 @@ import EmergencyContactPage from './pages/EmergencyContactPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 import TripHistoryPage from './pages/TripHistoryPage.jsx';
-import TripMapPage from './pages/TripMapPage.jsx';
-import './index.css';
+import LoadingStatus from './components/LoadingStatus.jsx';
+
+const TripMapPage = lazy(() => import('./pages/TripMapPage.jsx'));
 
 export default function App() {
     const [token, setToken] = useState(() => localStorage.getItem('hopon_token'));
@@ -68,27 +69,37 @@ export default function App() {
         return () => { cancelled = true; };
     }, [token, profile]);
 
-    if (!token) return <LoginPage onLogin={handleLogin} />;
+    function renderPage() {
+        if (!token) return <LoginPage onLogin={handleLogin} />;
 
-    const pageProps = { token, profile, onLogout: handleLogout, onNavigate: navigate };
+        const pageProps = { token, profile, onLogout: handleLogout, onNavigate: navigate };
 
-    switch (currentPage) {
-        case 'history':
-            return <TripHistoryPage {...pageProps} key={selectedTripId} tripId={selectedTripId} />;
-        case 'notifications':
-            return <NotificationsPage {...pageProps} />;
-        case 'emergency-contact':
-            return <EmergencyContactPage token={token} onBack={() => navigate(returnPage)} />;
-        case 'change-number':
-            return <ChangeNumberPage token={token} currentNumber={profile?.phoneNumber}
-                onBack={() => navigate(returnPage)} onChanged={session => {
-                    handleLogin(session);
-                    setNotice('Phone number updated. Use your new number the next time you sign in.');
-                }} />;
-        case 'map':
-            return <TripMapPage {...pageProps} key={selectedTripId} tripId={selectedTripId} unreadCount={unreadCount} />;
-        default:
-            return <DashboardPage {...pageProps} unreadCount={unreadCount} notice={notice}
-                onOpenTrip={tripId => openTrip('map', tripId)} onOpenHistory={tripId => openTrip('history', tripId)} />;
+        switch (currentPage) {
+            case 'history':
+                return <TripHistoryPage {...pageProps} tripId={selectedTripId} />;
+            case 'notifications':
+                return <NotificationsPage {...pageProps} />;
+            case 'emergency-contact':
+                return <EmergencyContactPage token={token} onBack={() => navigate(returnPage)} />;
+            case 'change-number':
+                return <ChangeNumberPage token={token} currentNumber={profile?.phoneNumber}
+                    onBack={() => navigate(returnPage)} onChanged={session => {
+                        handleLogin(session);
+                        setNotice('Phone number updated. Use your new number the next time you sign in.');
+                    }} />;
+            case 'map':
+                return <TripMapPage {...pageProps} tripId={selectedTripId} unreadCount={unreadCount} />;
+            default:
+                return <DashboardPage {...pageProps} unreadCount={unreadCount} notice={notice}
+                    onOpenTrip={tripId => openTrip('map', tripId)} onOpenHistory={tripId => openTrip('history', tripId)} />;
+        }
     }
+
+    return (
+        <div className="hopon-page-enter" key={token ? `${currentPage}-${selectedTripId}` : 'login'}>
+            <Suspense fallback={<LoadingStatus fullPage>Loading your trip…</LoadingStatus>}>
+                {renderPage()}
+            </Suspense>
+        </div>
+    );
 }

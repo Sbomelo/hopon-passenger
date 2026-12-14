@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import 'maplibre-gl/dist/maplibre-gl.css';
 import { MAP_STYLES } from './mapStyles.js';
 import { formatTime } from '../utils/format.js';
 import { haversineKm, projectOntoRoute, toRad, updateLiveRoute } from '../utils/liveRoute.js';
-import './TripMap.css';
 
 maplibregl.setWorkerUrl(workerUrl);
 

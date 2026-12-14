@@ -1,13 +1,23 @@
+import '@vitejs/plugin-react/preamble'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import './index.css'
 import App from './App.jsx'
 import { getTheme, setTheme } from './utils/theme.js'
 
-setTheme(getTheme())
+class HoponPassenger extends HTMLElement {
+  connectedCallback() {
+    setTheme(getTheme())
+    this.root = ReactDOM.createRoot(this)
+    this.root.render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    )
+  }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-)
+  disconnectedCallback() {
+    this.root.unmount()
+  }
+}
+
+customElements.define('hopon-passenger', HoponPassenger)
