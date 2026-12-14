@@ -4,17 +4,25 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { getTheme, setTheme } from './utils/theme.js'
 
-const staffLoginUrl = new URL(import.meta.env.VITE_STAFF_LOGIN_URL || '/Staff/Login', location.href)
-if (staffLoginUrl.origin === location.origin && !document.querySelector('[data-hopon-navigation]')) {
-  const script = document.createElement('script')
-  script.src = '/js/navigation.js'
-  script.dataset.hoponNavigation = ''
-  document.head.append(script)
+async function loadStaffNavigation() {
+  const staffLoginUrl = new URL(import.meta.env.VITE_STAFF_LOGIN_URL || '/Staff/Login', location.href)
+  if (staffLoginUrl.origin !== location.origin || document.querySelector('script[data-hopon-navigation]')) return
+
+  await new Promise(resolve => {
+    const script = document.createElement('script')
+    script.src = '/js/navigation.js'
+    script.dataset.hoponNavigation = ''
+    script.onload = resolve
+    script.onerror = () => {
+      script.remove()
+      resolve()
+    }
+    document.head.append(script)
+  })
 }
 
 class HoponPassenger extends HTMLElement {
   connectedCallback() {
-    setTheme(getTheme())
     this.root = ReactDOM.createRoot(this)
     this.root.render(
       <React.StrictMode>
@@ -28,4 +36,5 @@ class HoponPassenger extends HTMLElement {
   }
 }
 
-customElements.define('hopon-passenger', HoponPassenger)
+setTheme(getTheme())
+loadStaffNavigation().then(() => customElements.define('hopon-passenger', HoponPassenger))
